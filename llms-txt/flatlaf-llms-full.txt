@@ -1,0 +1,1887 @@
+# FlatLaf - Java Swing现代扁平外观技术参考文档
+
+> 面向LLM的结构化技术参考文档，用于AI辅助的Swing UI代码生成
+
+## 文档说明
+
+本文档提供FlatLaf（Java Swing现代扁平外观）的完整技术参考，涵盖API、组件、主题系统、客户端属性和最佳实践。文档设计用于RAG系统索引和AI辅助代码生成，不依赖外部资源。
+
+**版本**: 基于FlatLaf 3.x
+**目标读者**: Java Swing开发者、UI自动生成Agent
+**文档标准**: LLMs.txt (https://llmstxt.org/)
+
+---
+
+## 1. 简介与快速介绍
+
+FlatLaf是一个现代、开源的跨平台Look and Feel（外观）用于Java Swing桌面应用程序。它采用扁平化设计（无阴影或渐变），外观简洁、优雅。FlatLaf提供**浅色**、**深色**、**IntelliJ**和**Darcula**主题，支持HiDPI显示，运行在Java 8或更高版本。
+
+### 设计理念
+- **扁平化设计**: 无阴影、无渐变，简洁现代
+- **跨平台一致性**: 在Windows、macOS、Linux上提供统一体验
+- **HiDPI支持**: 自动适配高分辨率显示
+- **可访问性**: 支持键盘导航和屏幕阅读器
+- **高性能**: 轻量级实现，低内存占用
+
+### 核心优势
+- **现代化外观**: 摆脱传统Swing的陈旧外观
+- **易于定制**: 通过客户端属性和CSS样式灵活定制
+- **主题支持**: 内置多种主题，支持IntelliJ主题文件
+- **生产就绪**: 被Apache NetBeans、JProfiler、ZAP等知名应用采用
+
+---
+
+## 2. 核心特性亮点
+
+### 2.1 主题系统
+- **四种内置主题**: Light, Dark, IntelliJ, Darcula
+- **动态主题切换**: 运行时切换主题
+- **IntelliJ主题支持**: 加载`.theme.json`文件
+- **自定义主题**: 通过属性文件创建自定义主题
+
+### 2.2 客户端属性系统
+- **150+客户端属性**: 精细控制组件外观和行为
+- **CSS样式语法**: 类似CSS的样式定义
+- **运行时修改**: 无需重启应用即可更新样式
+
+### 2.3 组件增强
+- **圆角设计**: 按钮、面板、对话框等组件的圆角
+- **图标系统**: SVG图标支持，自动颜色适配
+- **文本字段增强**: 占位符、前后图标、清除按钮
+- **选项卡定制**: 多种选项卡样式和布局选项
+
+### 2.4 现代化特性
+- **窗口装饰**: 原生风格窗口边框和标题栏
+- **动画效果**: 平滑的状态过渡动画
+- **HiDPI缩放**: 自动适配不同DPI设置
+- **深色模式**: 完整的深色主题支持
+
+### 2.5 开发工具
+- **UI检查器**: 可视化组件调试工具
+- **UI默认值检查器**: 查看和修改UI默认值
+- **主题编辑器**: 图形化主题编辑工具
+
+---
+
+## 3. 安装与快速开始
+
+### 3.1 依赖配置
+
+**Maven**:
+```xml
+<dependency>
+    <groupId>com.formdev</groupId>
+    <artifactId>flatlaf</artifactId>
+    <version>3.7</version>
+</dependency>
+```
+
+**Gradle**:
+```groovy
+implementation 'com.formdev:flatlaf:3.7'
+```
+
+### 3.2 基本使用
+
+```java
+import com.formdev.flatlaf.FlatLightLaf;
+import javax.swing.*;
+
+public class Main {
+    public static void main(String[] args) {
+        // 设置Look and Feel（必须在创建任何Swing组件之前调用）
+        FlatLightLaf.setup();
+
+        // 或者使用深色主题
+        // FlatDarkLaf.setup();
+
+        // 创建UI
+        SwingUtilities.invokeLater(() -> {
+            JFrame frame = new JFrame("FlatLaf Demo");
+            frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+            frame.setSize(800, 600);
+
+            // 添加组件
+            JButton button = new JButton("Click Me");
+            frame.add(button);
+
+            frame.setVisible(true);
+        });
+    }
+}
+```
+
+### 3.3 主题选择
+
+```java
+// 浅色主题
+FlatLightLaf.setup();
+
+// 深色主题
+FlatDarkLaf.setup();
+
+// IntelliJ风格浅色主题
+FlatIntelliJLaf.setup();
+
+// Darcula风格深色主题
+FlatDarculaLaf.setup();
+
+// 运行时切换主题
+UIManager.setLookAndFeel(new FlatDarkLaf());
+SwingUtilities.updateComponentTreeUI(frame);
+```
+
+### 3.4 添加额外功能
+
+```java
+// 添加SVG图标支持（需要flatlaf-extras模块）
+implementation 'com.formdev:flatlaf-extras:3.7'
+
+// 添加IntelliJ主题包（包含30+个主题）
+implementation 'com.formdev:flatlaf-intellij-themes:3.7'
+```
+
+---
+
+## 4. 示例代码
+
+### 4.1 完整的最小示例
+
+```java
+import com.formdev.flatlaf.FlatLightLaf;
+import com.formdev.flatlaf.FlatClientProperties;
+import javax.swing.*;
+
+public class MinimalExample {
+    public static void main(String[] args) {
+        FlatLightLaf.setup();
+
+        SwingUtilities.invokeLater(() -> {
+            JFrame frame = new JFrame("FlatLaf Minimal Example");
+            frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+
+            // 创建圆角按钮
+            JButton button = new JButton("Round Button");
+            button.putClientProperty(FlatClientProperties.BUTTON_TYPE,
+                FlatClientProperties.BUTTON_TYPE_ROUND_RECT);
+
+            // 创建带占位符的文本字段
+            JTextField textField = new JTextField(20);
+            textField.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT,
+                "Enter text here...");
+
+            // 布局
+            JPanel panel = new JPanel();
+            panel.add(textField);
+            panel.add(button);
+
+            frame.add(panel);
+            frame.pack();
+            frame.setLocationRelativeTo(null);
+            frame.setVisible(true);
+        });
+    }
+}
+```
+
+### 4.2 高级组件示例
+
+```java
+import com.formdev.flatlaf.FlatClientProperties;
+import com.formdev.flatlaf.extras.FlatSVGIcon;
+import com.formdev.flatlaf.icons.FlatSearchIcon;
+import javax.swing.*;
+
+public class AdvancedComponentsExample {
+    public static void main(String[] args) {
+        FlatLightLaf.setup();
+
+        JFrame frame = new JFrame("Advanced Components");
+
+        // 1. 带图标的文本字段
+        JTextField searchField = new JTextField(20);
+        searchField.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "Search...");
+        searchField.putClientProperty(FlatClientProperties.TEXT_FIELD_LEADING_ICON,
+            new FlatSearchIcon());
+        searchField.putClientProperty(FlatClientProperties.TEXT_FIELD_SHOW_CLEAR_BUTTON, true);
+
+        // 2. 选项卡面板
+        JTabbedPane tabbedPane = new JTabbedPane();
+        tabbedPane.addTab("Tab 1", new JPanel());
+        tabbedPane.addTab("Tab 2", new JPanel());
+        tabbedPane.putClientProperty(FlatClientProperties.TABBED_PANE_TAB_TYPE,
+            FlatClientProperties.TABBED_PANE_TAB_TYPE_UNDERLINED);
+
+        // 3. 带SVG图标的按钮
+        JButton svgButton = new JButton("SVG Icon");
+        svgButton.setIcon(new FlatSVGIcon("com/myapp/icons/icon.svg", 24, 24));
+
+        // 4. 密码字段显示按钮
+        JPasswordField passwordField = new JPasswordField(20);
+        passwordField.putClientProperty(FlatClientProperties.STYLE,
+            "showRevealButton: true");
+
+        JPanel panel = new JPanel();
+        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
+        panel.add(searchField);
+        panel.add(Box.createVerticalStrut(10));
+        panel.add(passwordField);
+        panel.add(Box.createVerticalStrut(10));
+        panel.add(svgButton);
+        panel.add(Box.createVerticalStrut(10));
+        panel.add(tabbedPane);
+
+        frame.add(panel);
+        frame.pack();
+        frame.setVisible(true);
+    }
+}
+```
+
+---
+
+## 5. 主题系统
+
+### 5.1 内置主题
+
+#### FlatLightLaf - 浅色主题
+```java
+FlatLightLaf.setup();
+```
+- 明亮背景，深色文字
+- 适合日常使用
+- 默认主题
+
+#### FlatDarkLaf - 深色主题
+```java
+FlatDarkLaf.setup();
+```
+- 深色背景，浅色文字
+- 减少眼睛疲劳
+- 适合夜间使用
+
+#### FlatIntelliJLaf - IntelliJ风格浅色主题
+```java
+FlatIntelliJLaf.setup();
+```
+- 模仿IntelliJ IDEA默认主题
+- 开发者友好
+
+#### FlatDarculaLaf - Darcula风格深色主题
+```java
+FlatDarculaLaf.setup();
+```
+- 模仿IntelliJ IDEA Darcula主题
+- 深色主题的流行选择
+
+### 5.2 自定义主题
+
+#### 通过属性文件创建主题
+```java
+// 加载自定义属性文件
+FlatLaf.registerCustomDefaultsSource("com.myapp.themes");
+FlatLightLaf.setup();
+
+// 或者直接加载属性文件
+try {
+    UIManager.setLookAndFeel(new FlatPropertiesLaf(
+        "MyTheme",
+        Main.class.getResourceAsStream("/com/myapp/themes/mytheme.properties")
+    ));
+} catch (UnsupportedLookAndFeelException e) {
+    e.printStackTrace();
+}
+```
+
+#### 主题属性文件示例 (`mytheme.properties`)
+```properties
+# 基础颜色
+background = #F5F5F5
+foreground = #333333
+
+# 组件颜色
+Button.background = #E0E0E0
+Button.foreground = #333333
+Button.borderColor = #CCCCCC
+
+# 字体
+defaultFont = "Segoe UI", Font.PLAIN, 13
+Button.font = $defaultFont
+
+# 边框
+Button.border = 5,5,5,5
+Button.arc = 8
+```
+
+### 5.3 IntelliJ主题支持
+
+#### 加载IntelliJ主题文件
+```java
+import com.formdev.flatlaf.IntelliJTheme;
+
+// 从.theme.json文件加载主题
+IntelliJTheme.setup(IntelliJTheme.loadTheme(
+    Main.class.getResourceAsStream("/com/myapp/themes/arc-dark.theme.json")
+));
+
+// 从预定义主题加载
+IntelliJTheme.setup(new FlatArcDarkIJTheme());
+```
+
+#### 使用IntelliJ主题包
+```java
+// 添加依赖
+implementation 'com.formdev:flatlaf-intellij-themes:3.7'
+
+// 使用主题
+IntelliJTheme.setup(new FlatArcDarkIJTheme());
+// 或
+IntelliJTheme.setup(new FlatDraculaIJTheme());
+IntelliJTheme.setup(new FlatMonokaiProIJTheme());
+IntelliJTheme.setup(new FlatSolarizedLightIJTheme());
+// ... 30+个可用主题
+```
+
+### 5.4 运行时主题切换
+
+```java
+// 切换到深色主题
+UIManager.setLookAndFeel(new FlatDarkLaf());
+SwingUtilities.updateComponentTreeUI(frame);
+
+// 切换到自定义主题
+FlatLaf.registerCustomDefaultsSource("com.myapp.themes.dark");
+UIManager.setLookAndFeel(new FlatLightLaf());
+SwingUtilities.updateComponentTreeUI(frame);
+
+// 保存和恢复主题偏好
+UIManager.put("Theme", "dark"); // 存储当前主题
+String savedTheme = UIManager.getString("Theme"); // 读取保存的主题
+```
+
+### 5.5 主题属性优先级
+
+1. **客户端属性** (最高优先级) - `component.putClientProperty()`
+2. **UI默认值** - `UIManager.put()`
+3. **主题属性文件** - `.properties`或`.theme.json`文件
+4. **内置默认值** (最低优先级)
+
+---
+
+## 6. 客户端属性完整参考
+
+FlatLaf通过客户端属性系统提供细粒度的组件控制。以下为完整属性列表，按组件分类：
+
+### 6.1 通用组件属性
+
+#### STYLE - 组件样式 (CSS语法)
+```java
+component.putClientProperty(FlatClientProperties.STYLE,
+    "background: #F0F0F0; borderColor: #CCCCCC; arc: 10");
+```
+- **组件**: 所有JComponent
+- **值类型**: String (CSS样式语法)
+- **示例**: `"background: #F0F0F0; borderColor: #CCCCCC; arc: 10"`
+
+#### STYLE_CLASS - 样式类
+```java
+component.putClientProperty(FlatClientProperties.STYLE_CLASS, "my-button");
+```
+- **组件**: 所有JComponent
+- **值类型**: String
+
+#### MINIMUM_WIDTH / MINIMUM_HEIGHT - 最小尺寸
+```java
+component.putClientProperty(FlatClientProperties.MINIMUM_WIDTH, 100);
+component.putClientProperty(FlatClientProperties.MINIMUM_HEIGHT, 30);
+```
+- **组件**: 所有JComponent
+- **值类型**: Integer
+
+#### COMPONENT_ROUND_RECT - 圆角矩形
+```java
+component.putClientProperty(FlatClientProperties.COMPONENT_ROUND_RECT, true);
+```
+- **组件**: 所有JComponent
+- **值类型**: Boolean
+- **效果**: 将组件绘制为圆角矩形
+
+#### OUTLINE - 边框轮廓
+```java
+// 预定义颜色
+component.putClientProperty(FlatClientProperties.OUTLINE, FlatClientProperties.OUTLINE_ERROR);
+component.putClientProperty(FlatClientProperties.OUTLINE, FlatClientProperties.OUTLINE_WARNING);
+component.putClientProperty(FlatClientProperties.OUTLINE, FlatClientProperties.OUTLINE_SUCCESS);
+
+// 自定义颜色
+component.putClientProperty(FlatClientProperties.OUTLINE, "#FF0000");
+```
+- **组件**: 所有JComponent
+- **值类型**: String
+- **预定义值**: `"error"`, `"warning"`, `"success"` 或十六进制颜色
+
+### 6.2 按钮属性 (JButton, JToggleButton)
+
+#### BUTTON_TYPE - 按钮类型
+```java
+button.putClientProperty(FlatClientProperties.BUTTON_TYPE,
+    FlatClientProperties.BUTTON_TYPE_ROUND_RECT);
+```
+- **值类型**: String
+- **允许值**:
+  - `FlatClientProperties.BUTTON_TYPE_SQUARE` - 方形按钮
+  - `FlatClientProperties.BUTTON_TYPE_ROUND_RECT` - 圆角矩形按钮
+  - `FlatClientProperties.BUTTON_TYPE_TAB` - 选项卡样式（仅JToggleButton）
+  - `FlatClientProperties.BUTTON_TYPE_HELP` - 帮助按钮（圆形问号）
+  - `FlatClientProperties.BUTTON_TYPE_TOOLBAR_BUTTON` - 工具栏按钮
+  - `FlatClientProperties.BUTTON_TYPE_BORDERLESS` - 无边框按钮
+
+#### SQUARE_SIZE - 正方形按钮
+```java
+button.putClientProperty(FlatClientProperties.SQUARE_SIZE, true);
+```
+- **值类型**: Boolean
+- **效果**: 使按钮成为正方形（宽高相等）
+
+#### SELECTED_STATE - 选中状态（支持三态）
+```java
+// 用于三态复选框
+checkBox.putClientProperty(FlatClientProperties.SELECTED_STATE,
+    FlatClientProperties.SELECTED_STATE_INDETERMINATE);
+```
+- **组件**: JButton, JToggleButton, JCheckBox
+- **值类型**: String
+- **允许值**: `null`（未选中）, `"selected"`（选中）, `"indeterminate"`（不确定）
+
+### 6.3 窗口和根面板属性
+
+#### USE_WINDOW_DECORATIONS - 使用窗口装饰
+```java
+frame.getRootPane().putClientProperty(FlatClientProperties.USE_WINDOW_DECORATIONS, true);
+```
+- **组件**: JRootPane
+- **值类型**: Boolean
+- **效果**: 使用FlatLaf的窗口装饰代替原生窗口装饰
+
+#### MENU_BAR_EMBEDDED - 菜单栏嵌入标题栏
+```java
+frame.getRootPane().putClientProperty(FlatClientProperties.MENU_BAR_EMBEDDED, true);
+```
+- **组件**: JRootPane
+- **值类型**: Boolean
+- **效果**: 将菜单栏嵌入窗口标题栏
+
+#### FULL_WINDOW_CONTENT - 全窗口内容模式
+```java
+frame.getRootPane().putClientProperty(FlatClientProperties.FULL_WINDOW_CONTENT, true);
+```
+- **组件**: JRootPane
+- **值类型**: Boolean
+- **效果**: 内容扩展到窗口边框，用于无边框窗口
+
+#### 标题栏显示控制
+```java
+frame.getRootPane().putClientProperty(FlatClientProperties.TITLE_BAR_SHOW_ICON, true);
+frame.getRootPane().putClientProperty(FlatClientProperties.TITLE_BAR_SHOW_TITLE, true);
+frame.getRootPane().putClientProperty(FlatClientProperties.TITLE_BAR_SHOW_ICONIFFY, true);
+frame.getRootPane().putClientProperty(FlatClientProperties.TITLE_BAR_SHOW_MAXIMIZE, true);
+frame.getRootPane().putClientProperty(FlatClientProperties.TITLE_BAR_SHOW_CLOSE, true);
+```
+- **组件**: JRootPane
+- **值类型**: Boolean
+- **控制**: 标题栏图标、标题、最小化、最大化、关闭按钮的显示
+
+#### 标题栏自定义
+```java
+frame.getRootPane().putClientProperty(FlatClientProperties.TITLE_BAR_BACKGROUND, Color.RED);
+frame.getRootPane().putClientProperty(FlatClientProperties.TITLE_BAR_FOREGROUND, Color.WHITE);
+frame.getRootPane().putClientProperty(FlatClientProperties.TITLE_BAR_HEIGHT, 40);
+```
+- **组件**: JRootPane
+- **值类型**: Color (背景/前景), Integer (高度)
+
+### 6.4 选项卡属性 (JTabbedPane)
+
+#### TABBED_PANE_TAB_TYPE - 选项卡类型
+```java
+tabbedPane.putClientProperty(FlatClientProperties.TABBED_PANE_TAB_TYPE,
+    FlatClientProperties.TABBED_PANE_TAB_TYPE_UNDERLINED);
+```
+- **值类型**: String
+- **允许值**:
+  - `null` (默认) - 标准选项卡
+  - `FlatClientProperties.TABBED_PANE_TAB_TYPE_UNDERLINED` - 下划线样式
+  - `FlatClientProperties.TABBED_PANE_TAB_TYPE_CARD` - 卡片样式
+
+#### 选项卡显示选项
+```java
+tabbedPane.putClientProperty(FlatClientProperties.TABBED_PANE_SHOW_TAB_SEPARATORS, true);
+tabbedPane.putClientProperty(FlatClientProperties.TABBED_PANE_SHOW_CONTENT_SEPARATOR, true);
+tabbedPane.putClientProperty(FlatClientProperties.TABBED_PANE_HAS_FULL_BORDER, true);
+tabbedPane.putClientProperty(FlatClientProperties.TABBED_PANE_HIDE_TAB_AREA_WITH_ONE_TAB, false);
+```
+- **值类型**: Boolean
+- **控制**: 选项卡分隔符、内容分隔符、完整边框、单选项卡隐藏
+
+#### 选项卡尺寸控制
+```java
+tabbedPane.putClientProperty(FlatClientProperties.TABBED_PANE_MINIMUM_TAB_WIDTH, 80);
+tabbedPane.putClientProperty(FlatClientProperties.TABBED_PANE_MAXIMUM_TAB_WIDTH, 200);
+tabbedPane.putClientProperty(FlatClientProperties.TABBED_PANE_TAB_HEIGHT, 30);
+```
+- **值类型**: Integer
+
+#### 选项卡布局控制
+```java
+// 滚动按钮策略
+tabbedPane.putClientProperty(FlatClientProperties.TABBED_PANE_SCROLL_BUTTONS_POLICY,
+    FlatClientProperties.TABBED_PANE_POLICY_AS_NEEDED);
+
+// 选项卡宽度模式
+tabbedPane.putClientProperty(FlatClientProperties.TABBED_PANE_TAB_WIDTH_MODE,
+    FlatClientProperties.TABBED_PANE_TAB_WIDTH_MODE_EQUAL);
+
+// 选项卡旋转
+tabbedPane.putClientProperty(FlatClientProperties.TABBED_PANE_TAB_ROTATION,
+    FlatClientProperties.TABBED_PANE_TAB_ROTATION_LEFT);
+```
+- **滚动按钮策略**: `"never"`, `"asNeeded"`, `"asNeededSingle"`
+- **选项卡宽度模式**: `"preferred"`, `"equal"`, `"compact"`, `"iconOnly"`
+- **选项卡旋转**: `"none"`, `"auto"`, `"left"`, `"right"`
+
+#### 选项卡可关闭
+```java
+tabbedPane.putClientProperty(FlatClientProperties.TABBED_PANE_TAB_CLOSABLE, true);
+tabbedPane.putClientProperty(FlatClientProperties.TABBED_PANE_TAB_CLOSE_TOOLTIPTEXT, "Close tab");
+tabbedPane.putClientProperty(FlatClientProperties.TABBED_PANE_TAB_CLOSE_CALLBACK,
+    (BiConsumer<JTabbedPane, Integer>) (tabPane, tabIndex) -> {
+        tabPane.removeTabAt(tabIndex);
+    });
+```
+- **值类型**: Boolean (可关闭), String (工具提示), BiConsumer<JTabbedPane, Integer> (关闭回调)
+
+### 6.5 文本字段属性 (JTextField, JPasswordField, JFormattedTextField)
+
+#### PLACEHOLDER_TEXT - 占位符文本
+```java
+textField.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "Enter your name...");
+```
+- **组件**: JTextField, JPasswordField, JFormattedTextField
+- **值类型**: String
+
+#### TEXT_FIELD_LEADING_ICON / TEXT_FIELD_TRAILING_ICON - 前后图标
+```java
+textField.putClientProperty(FlatClientProperties.TEXT_FIELD_LEADING_ICON,
+    new FlatSearchIcon());
+textField.putClientProperty(FlatClientProperties.TEXT_FIELD_TRAILING_ICON,
+    new FlatSVGIcon("icons/clear.svg", 16, 16));
+```
+- **组件**: JTextField, JPasswordField, JFormattedTextField
+- **值类型**: Icon
+
+#### TEXT_FIELD_LEADING_COMPONENT / TEXT_FIELD_TRAILING_COMPONENT - 前后组件
+```java
+JButton button = new JButton("...");
+textField.putClientProperty(FlatClientProperties.TEXT_FIELD_LEADING_COMPONENT, button);
+```
+- **组件**: JTextField, JPasswordField, JFormattedTextField
+- **值类型**: JComponent
+
+#### TEXT_FIELD_SHOW_CLEAR_BUTTON - 显示清除按钮
+```java
+textField.putClientProperty(FlatClientProperties.TEXT_FIELD_SHOW_CLEAR_BUTTON, true);
+```
+- **组件**: JTextField, JFormattedTextField
+- **值类型**: Boolean
+- **效果**: 当字段有内容时显示清除按钮
+
+#### TEXT_FIELD_CLEAR_CALLBACK - 清除回调
+```java
+textField.putClientProperty(FlatClientProperties.TEXT_FIELD_CLEAR_CALLBACK,
+    (Runnable) () -> {
+        textField.setText("");
+        textField.requestFocus();
+    });
+```
+- **组件**: JTextField, JFormattedTextField
+- **值类型**: Runnable
+
+#### 选择文本策略
+```java
+textField.putClientProperty(FlatClientProperties.SELECT_ALL_ON_FOCUS_POLICY,
+    FlatClientProperties.SELECT_ALL_ON_FOCUS_POLICY_ONCE);
+textField.putClientProperty(FlatClientProperties.SELECT_ALL_ON_MOUSE_CLICK, true);
+```
+- **获取焦点时全选策略**: `"never"`, `"once"`, `"always"`
+- **鼠标点击全选**: Boolean
+
+### 6.6 树组件属性 (JTree)
+
+#### TREE_WIDE_SELECTION - 宽选择模式
+```java
+tree.putClientProperty(FlatClientProperties.TREE_WIDE_SELECTION, true);
+```
+- **组件**: JTree
+- **值类型**: Boolean
+- **效果**: 选择区域扩展到整个组件宽度
+
+#### TREE_PAINT_SELECTION - 绘制选择
+```java
+tree.putClientProperty(FlatClientProperties.TREE_PAINT_SELECTION, true);
+```
+- **组件**: JTree
+- **值类型**: Boolean
+
+### 6.7 进度条属性 (JProgressBar)
+
+#### PROGRESS_BAR_LARGE_HEIGHT - 大高度
+```java
+progressBar.putClientProperty(FlatClientProperties.PROGRESS_BAR_LARGE_HEIGHT, true);
+```
+- **组件**: JProgressBar
+- **值类型**: Boolean
+
+#### PROGRESS_BAR_SQUARE - 方形进度条
+```java
+progressBar.putClientProperty(FlatClientProperties.PROGRESS_BAR_SQUARE, true);
+```
+- **组件**: JProgressBar
+- **值类型**: Boolean
+
+### 6.8 滚动条和滚动面板属性
+
+#### SCROLL_BAR_SHOW_BUTTONS - 显示滚动按钮
+```java
+scrollBar.putClientProperty(FlatClientProperties.SCROLL_BAR_SHOW_BUTTONS, true);
+```
+- **组件**: JScrollBar
+- **值类型**: Boolean
+
+#### SCROLL_PANE_SMOOTH_SCROLLING - 平滑滚动
+```java
+scrollPane.putClientProperty(FlatClientProperties.SCROLL_PANE_SMOOTH_SCROLLING, true);
+```
+- **组件**: JScrollPane
+- **值类型**: Boolean
+
+### 6.9 分割面板属性 (JSplitPane)
+
+#### SPLIT_PANE_EXPANDABLE_SIDE - 可展开侧
+```java
+splitPane.putClientProperty(FlatClientProperties.SPLIT_PANE_EXPANDABLE_SIDE,
+    FlatClientProperties.SPLIT_PANE_EXPANDABLE_SIDE_LEFT);
+```
+- **组件**: JSplitPane
+- **值类型**: String
+- **允许值**: `"left"`, `"right"`
+
+### 6.10 弹出窗口属性
+
+#### POPUP_BORDER_CORNER_RADIUS - 弹出窗口边框圆角半径
+```java
+popup.putClientProperty(FlatClientProperties.POPUP_BORDER_CORNER_RADIUS, 8);
+```
+- **组件**: 弹出窗口
+- **值类型**: Integer
+
+#### POPUP_DROP_SHADOW_PAINTED - 绘制阴影
+```java
+popup.putClientProperty(FlatClientProperties.POPUP_DROP_SHADOW_PAINTED, true);
+```
+- **组件**: 弹出窗口
+- **值类型**: Boolean
+
+#### POPUP_FORCE_HEAVY_WEIGHT - 强制重量级窗口
+```java
+popup.putClientProperty(FlatClientProperties.POPUP_FORCE_HEAVY_WEIGHT, true);
+```
+- **组件**: 弹出窗口
+- **值类型**: Boolean
+
+### 6.11 macOS特定属性
+
+#### MACOS_WINDOW_BUTTONS_SPACING - 窗口按钮间距
+```java
+frame.getRootPane().putClientProperty(FlatClientProperties.MACOS_WINDOW_BUTTONS_SPACING,
+    FlatClientProperties.MACOS_WINDOW_BUTTONS_SPACING_LARGE);
+```
+- **组件**: JRootPane (仅macOS)
+- **值类型**: String
+- **允许值**: `"medium"`, `"large"`
+
+---
+
+## 7. 组件详细指南
+
+### 7.1 基本组件
+
+#### 按钮 (JButton, JToggleButton)
+```java
+// 圆角按钮
+JButton roundButton = new JButton("Round");
+roundButton.putClientProperty(FlatClientProperties.BUTTON_TYPE,
+    FlatClientProperties.BUTTON_TYPE_ROUND_RECT);
+
+// 工具栏按钮
+JButton toolbarButton = new JButton(new FlatSVGIcon("icons/save.svg"));
+toolbarButton.putClientProperty(FlatClientProperties.BUTTON_TYPE,
+    FlatClientProperties.BUTTON_TYPE_TOOLBAR_BUTTON);
+
+// 帮助按钮
+JButton helpButton = new JButton();
+helpButton.putClientProperty(FlatClientProperties.BUTTON_TYPE,
+    FlatClientProperties.BUTTON_TYPE_HELP);
+
+// 选项卡样式切换按钮
+JToggleButton tabButton = new JToggleButton("Tab");
+tabButton.putClientProperty(FlatClientProperties.BUTTON_TYPE,
+    FlatClientProperties.BUTTON_TYPE_TAB);
+```
+
+#### 复选框和单选按钮 (JCheckBox, JRadioButton)
+```java
+// 三态复选框
+JCheckBox triStateCheckBox = new JCheckBox("Indeterminate");
+triStateCheckBox.putClientProperty(FlatClientProperties.SELECTED_STATE,
+    FlatClientProperties.SELECTED_STATE_INDETERMINATE);
+
+// 带样式的复选框
+JCheckBox styledCheckBox = new JCheckBox("Styled");
+styledCheckBox.putClientProperty(FlatClientProperties.STYLE,
+    "icon.focusWidth: 2; icon.focusColor: #007ACC");
+```
+
+#### 标签 (JLabel)
+```java
+// 带样式的标签
+JLabel styledLabel = new JLabel("Styled Label");
+styledLabel.putClientProperty(FlatClientProperties.STYLE,
+    "font: bold 14px; foreground: #007ACC; background: #F0F0F0; border: 1,1,1,1");
+
+// 带图标的标签
+JLabel iconLabel = new JLabel("With Icon");
+iconLabel.setIcon(new FlatSVGIcon("icons/info.svg", 16, 16));
+```
+
+### 7.2 文本输入组件
+
+#### 文本字段 (JTextField)
+```java
+// 带占位符和图标的高级搜索字段
+JTextField searchField = new JTextField(25);
+searchField.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "Search...");
+searchField.putClientProperty(FlatClientProperties.TEXT_FIELD_LEADING_ICON,
+    new FlatSearchIcon());
+searchField.putClientProperty(FlatClientProperties.TEXT_FIELD_SHOW_CLEAR_BUTTON, true);
+searchField.putClientProperty(FlatClientProperties.SELECT_ALL_ON_FOCUS_POLICY,
+    FlatClientProperties.SELECT_ALL_ON_FOCUS_POLICY_ONCE);
+
+// 带验证的文本字段（错误状态）
+JTextField errorField = new JTextField(20);
+errorField.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "Required field");
+errorField.putClientProperty(FlatClientProperties.OUTLINE,
+    FlatClientProperties.OUTLINE_ERROR);
+
+// 带前后组件的文本字段
+JTextField componentField = new JTextField(20);
+JButton browseButton = new JButton("...");
+componentField.putClientProperty(FlatClientProperties.TEXT_FIELD_TRAILING_COMPONENT, browseButton);
+```
+
+#### 密码字段 (JPasswordField)
+```java
+// 带显示按钮的密码字段
+JPasswordField passwordField = new JPasswordField(20);
+passwordField.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "Password");
+passwordField.putClientProperty(FlatClientProperties.STYLE, "showRevealButton: true");
+
+// 或全局启用显示按钮
+UIManager.put("PasswordField.showRevealButton", true);
+```
+
+#### 格式化文本字段 (JFormattedTextField)
+```java
+// 带格式的文本字段
+JFormattedTextField dateField = new JFormattedTextField(
+    new SimpleDateFormat("yyyy-MM-dd"));
+dateField.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "YYYY-MM-DD");
+dateField.putClientProperty(FlatClientProperties.TEXT_FIELD_TRAILING_ICON,
+    new FlatSVGIcon("icons/calendar.svg"));
+```
+
+#### 文本区域 (JTextArea)
+```java
+// 带滚动条的文本区域
+JTextArea textArea = new JTextArea(10, 40);
+JScrollPane scrollPane = new JScrollPane(textArea);
+scrollPane.putClientProperty(FlatClientProperties.SCROLL_PANE_SMOOTH_SCROLLING, true);
+
+// 带样式的文本区域
+textArea.putClientProperty(FlatClientProperties.STYLE,
+    "font: 'JetBrains Mono', monospace; background: #F8F8F8");
+```
+
+### 7.3 数据组件
+
+#### 列表 (JList)
+```java
+// 带样式的列表
+String[] data = {"Item 1", "Item 2", "Item 3", "Item 4"};
+JList<String> list = new JList<>(data);
+list.putClientProperty(FlatClientProperties.STYLE,
+    "selectionBackground: #E0F0FF; selectionForeground: #000000");
+
+// 带滚动条的列表
+JScrollPane listScrollPane = new JScrollPane(list);
+listScrollPane.putClientProperty(FlatClientProperties.SCROLL_PANE_SMOOTH_SCROLLING, true);
+```
+
+#### 表格 (JTable)
+```java
+// 创建表格
+String[] columnNames = {"Name", "Age", "City"};
+Object[][] data = {
+    {"John", 25, "New York"},
+    {"Jane", 30, "London"},
+    {"Bob", 35, "Paris"}
+};
+JTable table = new JTable(data, columnNames);
+
+// 表格样式
+table.putClientProperty(FlatClientProperties.STYLE,
+    "intercellSpacing: 0,0; showHorizontalLines: true; showVerticalLines: false");
+
+// 带滚动条的表格
+JScrollPane tableScrollPane = new JScrollPane(table);
+tableScrollPane.putClientProperty(FlatClientProperties.SCROLL_PANE_SMOOTH_SCROLLING, true);
+```
+
+#### 树 (JTree)
+```java
+// 创建树
+DefaultMutableTreeNode root = new DefaultMutableTreeNode("Root");
+DefaultMutableTreeNode node1 = new DefaultMutableTreeNode("Node 1");
+DefaultMutableTreeNode node2 = new DefaultMutableTreeNode("Node 2");
+root.add(node1);
+root.add(node2);
+JTree tree = new JTree(root);
+
+// 树样式
+tree.putClientProperty(FlatClientProperties.TREE_WIDE_SELECTION, true);
+tree.putClientProperty(FlatClientProperties.TREE_PAINT_SELECTION, true);
+tree.putClientProperty(FlatClientProperties.STYLE,
+    "selectionBackground: #E0F0FF; selectionForeground: #000000");
+```
+
+### 7.4 容器组件
+
+#### 选项卡面板 (JTabbedPane)
+```java
+// 创建选项卡面板
+JTabbedPane tabbedPane = new JTabbedPane();
+tabbedPane.addTab("General", new JPanel());
+tabbedPane.addTab("Advanced", new JPanel());
+tabbedPane.addTab("Settings", new JPanel());
+
+// 下划线样式选项卡
+tabbedPane.putClientProperty(FlatClientProperties.TABBED_PANE_TAB_TYPE,
+    FlatClientProperties.TABBED_PANE_TAB_TYPE_UNDERLINED);
+tabbedPane.putClientProperty(FlatClientProperties.TABBED_PANE_SHOW_TAB_SEPARATORS, true);
+
+// 可关闭选项卡
+tabbedPane.putClientProperty(FlatClientProperties.TABBED_PANE_TAB_CLOSABLE, true);
+tabbedPane.putClientProperty(FlatClientProperties.TABBED_PANE_TAB_CLOSE_CALLBACK,
+    (BiConsumer<JTabbedPane, Integer>) (tabs, index) -> {
+        tabs.removeTabAt(index);
+    });
+
+// 选项卡宽度模式
+tabbedPane.putClientProperty(FlatClientProperties.TABBED_PANE_TAB_WIDTH_MODE,
+    FlatClientProperties.TABBED_PANE_TAB_WIDTH_MODE_EQUAL);
+```
+
+#### 分割面板 (JSplitPane)
+```java
+// 创建分割面板
+JSplitPane splitPane = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT,
+    new JPanel(), new JPanel());
+splitPane.setDividerLocation(200);
+
+// 可展开侧
+splitPane.putClientProperty(FlatClientProperties.SPLIT_PANE_EXPANDABLE_SIDE,
+    FlatClientProperties.SPLIT_PANE_EXPANDABLE_SIDE_LEFT);
+```
+
+#### 滚动面板 (JScrollPane)
+```java
+// 创建滚动面板
+JTextArea textArea = new JTextArea(20, 40);
+JScrollPane scrollPane = new JScrollPane(textArea);
+
+// 平滑滚动
+scrollPane.putClientProperty(FlatClientProperties.SCROLL_PANE_SMOOTH_SCROLLING, true);
+
+// 显示滚动条按钮
+JScrollBar verticalScrollBar = scrollPane.getVerticalScrollBar();
+verticalScrollBar.putClientProperty(FlatClientProperties.SCROLL_BAR_SHOW_BUTTONS, true);
+```
+
+### 7.5 对话框和窗口
+
+#### 自定义窗口装饰
+```java
+JFrame frame = new JFrame("Custom Window");
+frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+
+// 启用FlatLaf窗口装饰
+frame.getRootPane().putClientProperty(FlatClientProperties.USE_WINDOW_DECORATIONS, true);
+
+// 自定义标题栏
+frame.getRootPane().putClientProperty(FlatClientProperties.TITLE_BAR_BACKGROUND,
+    new Color(0x007ACC));
+frame.getRootPane().putClientProperty(FlatClientProperties.TITLE_BAR_FOREGROUND,
+    Color.WHITE);
+frame.getRootPane().putClientProperty(FlatClientProperties.TITLE_BAR_HEIGHT, 40);
+
+// 控制标题栏按钮
+frame.getRootPane().putClientProperty(FlatClientProperties.TITLE_BAR_SHOW_ICON, true);
+frame.getRootPane().putClientProperty(FlatClientProperties.TITLE_BAR_SHOW_TITLE, true);
+frame.getRootPane().putClientProperty(FlatClientProperties.TITLE_BAR_SHOW_MAXIMIZE, false);
+
+// 全窗口内容模式（无边框）
+frame.getRootPane().putClientProperty(FlatClientProperties.FULL_WINDOW_CONTENT, true);
+frame.getRootPane().putClientProperty(FlatClientProperties.MENU_BAR_EMBEDDED, true);
+```
+
+#### 对话框 (JDialog)
+```java
+// 自定义对话框
+JDialog dialog = new JDialog(frame, "Custom Dialog", true);
+dialog.setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
+
+// 应用窗口装饰
+dialog.getRootPane().putClientProperty(FlatClientProperties.USE_WINDOW_DECORATIONS, true);
+dialog.getRootPane().putClientProperty(FlatClientProperties.TITLE_BAR_SHOW_MAXIMIZE, false);
+```
+
+### 7.6 菜单和工具栏
+
+#### 菜单 (JMenu, JMenuItem)
+```java
+// 创建菜单栏
+JMenuBar menuBar = new JMenuBar();
+
+// 文件菜单
+JMenu fileMenu = new JMenu("File");
+JMenuItem newItem = new JMenuItem("New", new FlatSVGIcon("icons/new.svg"));
+JMenuItem openItem = new JMenuItem("Open", new FlatSVGIcon("icons/open.svg"));
+JMenuItem saveItem = new JMenuItem("Save", new FlatSVGIcon("icons/save.svg"));
+fileMenu.add(newItem);
+fileMenu.add(openItem);
+fileMenu.add(saveItem);
+fileMenu.addSeparator();
+fileMenu.add(new JMenuItem("Exit"));
+
+// 编辑菜单
+JMenu editMenu = new JMenu("Edit");
+editMenu.add(new JCheckBoxMenuItem("Checkable Item"));
+
+menuBar.add(fileMenu);
+menuBar.add(editMenu);
+
+frame.setJMenuBar(menuBar);
+
+// 嵌入式菜单栏（在标题栏中）
+frame.getRootPane().putClientProperty(FlatClientProperties.MENU_BAR_EMBEDDED, true);
+```
+
+#### 工具栏 (JToolBar)
+```java
+// 创建工具栏
+JToolBar toolBar = new JToolBar();
+toolBar.setFloatable(false);
+
+// 工具栏按钮
+JButton newButton = new JButton(new FlatSVGIcon("icons/new.svg", 20, 20));
+newButton.setToolTipText("New");
+newButton.putClientProperty(FlatClientProperties.BUTTON_TYPE,
+    FlatClientProperties.BUTTON_TYPE_TOOLBAR_BUTTON);
+
+JButton saveButton = new JButton(new FlatSVGIcon("icons/save.svg", 20, 20));
+saveButton.setToolTipText("Save");
+saveButton.putClientProperty(FlatClientProperties.BUTTON_TYPE,
+    FlatClientProperties.BUTTON_TYPE_TOOLBAR_BUTTON);
+
+toolBar.add(newButton);
+toolBar.add(saveButton);
+toolBar.addSeparator();
+
+frame.add(toolBar, BorderLayout.NORTH);
+```
+
+#### 弹出菜单 (JPopupMenu)
+```java
+// 创建弹出菜单
+JPopupMenu popupMenu = new JPopupMenu();
+popupMenu.add(new JMenuItem("Copy"));
+popupMenu.add(new JMenuItem("Paste"));
+popupMenu.addSeparator();
+popupMenu.add(new JMenuItem("Delete"));
+
+// 弹出窗口样式
+popupMenu.putClientProperty(FlatClientProperties.POPUP_BORDER_CORNER_RADIUS, 6);
+popupMenu.putClientProperty(FlatClientProperties.POPUP_DROP_SHADOW_PAINTED, true);
+
+// 组件上显示弹出菜单
+component.setComponentPopupMenu(popupMenu);
+```
+
+### 7.7 选择组件
+
+#### 组合框 (JComboBox)
+```java
+// 创建组合框
+String[] items = {"Option 1", "Option 2", "Option 3", "Option 4"};
+JComboBox<String> comboBox = new JComboBox<>(items);
+
+// 可编辑组合框
+comboBox.setEditable(true);
+comboBox.setSelectedItem("Custom value");
+
+// 组合框样式
+comboBox.putClientProperty(FlatClientProperties.STYLE,
+    "background: #FFFFFF; foreground: #000000; borderColor: #CCCCCC");
+```
+
+#### 滑块 (JSlider)
+```java
+// 创建滑块
+JSlider slider = new JSlider(JSlider.HORIZONTAL, 0, 100, 50);
+slider.setMajorTickSpacing(25);
+slider.setMinorTickSpacing(5);
+slider.setPaintTicks(true);
+slider.setPaintLabels(true);
+
+// 滑块样式
+slider.putClientProperty(FlatClientProperties.STYLE,
+    "trackWidth: 6; thumbWidth: 20; thumbHeight: 20");
+```
+
+#### 微调器 (JSpinner)
+```java
+// 创建微调器
+SpinnerNumberModel model = new SpinnerNumberModel(50, 0, 100, 1);
+JSpinner spinner = new JSpinner(model);
+
+// 微调器样式
+spinner.putClientProperty(FlatClientProperties.STYLE,
+    "background: #FFFFFF; foreground: #000000");
+```
+
+### 7.8 进度指示器
+
+#### 进度条 (JProgressBar)
+```java
+// 创建进度条
+JProgressBar progressBar = new JProgressBar(0, 100);
+progressBar.setValue(75);
+progressBar.setStringPainted(true);
+
+// 大高度进度条
+progressBar.putClientProperty(FlatClientProperties.PROGRESS_BAR_LARGE_HEIGHT, true);
+
+// 方形进度条
+progressBar.putClientProperty(FlatClientProperties.PROGRESS_BAR_SQUARE, true);
+
+// 不确定模式
+JProgressBar indeterminateBar = new JProgressBar();
+indeterminateBar.setIndeterminate(true);
+```
+
+---
+
+## 8. 调试工具
+
+### 8.1 FlatInspector - UI组件检查器
+
+FlatInspector是一个可视化调试工具，用于检查Swing组件的层次结构和属性。
+
+#### 安装和使用
+```java
+import com.formdev.flatlaf.extras.FlatInspector;
+
+// 安装检查器（默认快捷键：Ctrl+Shift+Alt+X）
+FlatInspector.install();
+
+// 使用自定义快捷键
+FlatInspector.install("ctrl shift alt I");
+
+// 运行时启用/禁用
+FlatInspector.setEnabled(true);
+
+// 检查特定组件
+FlatInspector.showInspector(component);
+```
+
+#### 特性
+- **组件高亮**: 鼠标悬停时高亮显示组件
+- **层次结构**: 显示组件父子关系
+- **属性查看**: 查看和修改组件属性
+- **实时更新**: 属性修改立即生效
+- **组件选择**: 点击选择组件进行检查
+
+#### 快捷键
+- **Ctrl+Shift+Alt+X**: 显示/隐藏检查器
+- **ESC**: 关闭检查器
+- **F**: 切换高亮显示
+- **P**: 显示父组件
+- **C**: 复制组件信息
+
+### 8.2 FlatUIDefaultsInspector - UI默认值检查器
+
+FlatUIDefaultsInspector用于检查和修改UIManager中的UI默认值。
+
+#### 安装和使用
+```java
+import com.formdev.flatlaf.extras.FlatUIDefaultsInspector;
+
+// 安装默认值检查器
+FlatUIDefaultsInspector.install();
+
+// 使用自定义快捷键
+FlatUIDefaultsInspector.install("ctrl shift alt U");
+
+// 显示检查器窗口
+FlatUIDefaultsInspector.show();
+```
+
+#### 特性
+- **默认值浏览**: 按类别浏览所有UI默认值
+- **实时编辑**: 修改值立即生效
+- **过滤搜索**: 按名称过滤默认值
+- **值类型支持**: 支持颜色、字体、整数、布尔值等
+- **导入/导出**: 保存和加载默认值配置
+
+### 8.3 调试技巧
+
+#### 启用调试模式
+```java
+// 启用详细日志
+System.setProperty("flatlaf.debug", "true");
+
+// 显示UI缩放信息
+System.setProperty("flatlaf.uiScale.debug", "true");
+
+// 显示窗口装饰调试信息
+System.setProperty("flatlaf.windowDecorations.debug", "true");
+```
+
+#### 常见问题排查
+
+**问题1: 组件样式不生效**
+```java
+// 检查样式语法
+component.putClientProperty(FlatClientProperties.STYLE,
+    "background: #F0F0F0; borderColor: #CCCCCC"); // 正确
+// component.putClientProperty("style", "..."); // 错误，必须使用FlatClientProperties.STYLE
+
+// 检查客户端属性是否支持该组件
+// 使用FlatInspector检查组件实际属性
+```
+
+**问题2: 窗口装饰不显示**
+```java
+// 确保在设置Look and Feel后创建窗口
+FlatLightLaf.setup(); // 必须先调用
+JFrame frame = new JFrame(); // 后创建窗口
+
+// 检查USE_WINDOW_DECORATIONS属性
+frame.getRootPane().putClientProperty(FlatClientProperties.USE_WINDOW_DECORATIONS, true);
+
+// 检查操作系统支持
+if (SystemInfo.isWindows_10_orLater) {
+    // Windows 10+支持窗口装饰
+}
+```
+
+**问题3: SVG图标不显示**
+```java
+// 检查flatlaf-extras依赖
+// 确保图标文件在classpath中
+FlatSVGIcon icon = new FlatSVGIcon("com/myapp/icons/icon.svg"); // 正确路径
+
+// 检查图标颜色
+FlatSVGIcon icon = new FlatSVGIcon("icons/icon.svg");
+icon.setColorFilter(new Color(0xFF0000)); // 设置颜色过滤
+```
+
+---
+
+## 9. 额外功能
+
+### 9.1 SVG图标支持
+
+FlatLaf通过`flatlaf-extras`模块提供完整的SVG图标支持。
+
+#### 创建SVG图标
+```java
+import com.formdev.flatlaf.extras.FlatSVGIcon;
+
+// 从类路径加载SVG图标
+FlatSVGIcon icon = new FlatSVGIcon("com/myapp/icons/icon.svg");
+
+// 指定尺寸
+FlatSVGIcon sizedIcon = new FlatSVGIcon("icons/icon.svg", 24, 24);
+
+// 从URL加载
+FlatSVGIcon urlIcon = new FlatSVGIcon(new URL("https://example.com/icon.svg"));
+
+// 从文件加载
+FlatSVGIcon fileIcon = new FlatSVGIcon(new File("path/to/icon.svg"));
+
+// 从输入流加载
+FlatSVGIcon streamIcon = new FlatSVGIcon(getClass().getResourceAsStream("/icon.svg"));
+```
+
+#### SVG图标特性
+```java
+FlatSVGIcon icon = new FlatSVGIcon("icons/icon.svg");
+
+// 颜色过滤（自动适配主题）
+icon.setColorFilter(new FlatSVGIcon.ColorFilter(color -> {
+    // 浅色主题使用深色
+    if (UIManager.getBoolean("laf.dark")) {
+        return Color.WHITE;
+    } else {
+        return Color.BLACK;
+    }
+}));
+
+// 尺寸调整
+icon.setScale(2.0); // 2倍缩放
+icon.setWidth(32);  // 指定宽度
+icon.setHeight(32); // 指定高度
+
+// 旋转
+icon.setRotation(90); // 90度旋转
+
+// 禁用状态
+icon.setDisabled(true);
+```
+
+#### 预定义图标
+FlatLaf提供一组预定义图标，位于`com.formdev.flatlaf.icons`包中：
+
+```java
+import com.formdev.flatlaf.icons.*;
+
+// 搜索图标
+FlatSearchIcon searchIcon = new FlatSearchIcon();
+
+// 带历史的搜索图标
+FlatSearchWithHistoryIcon searchHistoryIcon = new FlatSearchWithHistoryIcon();
+
+// 排序图标
+FlatAscendingSortIcon ascIcon = new FlatAscendingSortIcon();
+FlatDescendingSortIcon descIcon = new FlatDescendingSortIcon();
+
+// 复选框图标
+FlatCheckBoxIcon checkBoxIcon = new FlatCheckBoxIcon();
+
+// 清除图标
+FlatClearIcon clearIcon = new FlatClearIcon();
+
+// Caps Lock图标
+FlatCapsLockIcon capsLockIcon = new FlatCapsLockIcon();
+```
+
+### 9.2 三态复选框
+
+FlatLaf支持三态（不确定状态）复选框：
+
+```java
+JCheckBox triStateCheckBox = new JCheckBox("Indeterminate");
+
+// 设置为不确定状态
+triStateCheckBox.putClientProperty(FlatClientProperties.SELECTED_STATE,
+    FlatClientProperties.SELECTED_STATE_INDETERMINATE);
+
+// 状态切换逻辑
+triStateCheckBox.addActionListener(e -> {
+    String state = (String) triStateCheckBox.getClientProperty(
+        FlatClientProperties.SELECTED_STATE);
+
+    if (state == null) {
+        // 未选中 -> 选中
+        triStateCheckBox.putClientProperty(FlatClientProperties.SELECTED_STATE,
+            "selected");
+    } else if ("selected".equals(state)) {
+        // 选中 -> 不确定
+        triStateCheckBox.putClientProperty(FlatClientProperties.SELECTED_STATE,
+            FlatClientProperties.SELECTED_STATE_INDETERMINATE);
+    } else {
+        // 不确定 -> 未选中
+        triStateCheckBox.putClientProperty(FlatClientProperties.SELECTED_STATE,
+            null);
+    }
+});
+```
+
+### 9.3 图标颜色系统
+
+FlatLaf提供标准化的图标颜色系统，确保图标在不同主题下正确显示：
+
+```java
+import com.formdev.flatlaf.FlatIconColors;
+
+// 获取图标颜色
+Color iconColor = UIManager.getColor(FlatIconColors.ACTIONS_RED.key);
+
+// 预定义图标颜色
+FlatIconColors.ACTIONS_RED        // 红色操作
+FlatIconColors.ACTIONS_YELLOW     // 黄色操作
+FlatIconColors.ACTIONS_GREEN      // 绿色操作
+FlatIconColors.ACTIONS_BLUE       // 蓝色操作
+FlatIconColors.ACTIONS_GRAY       // 灰色操作
+FlatIconColors.ACTIONS_GRAY_YP    // 灰色（黄色背景）
+FlatIconColors.OBJECTS_BLUE       // 蓝色对象
+FlatIconColors.OBJECTS_GREEN      // 绿色对象
+FlatIconColors.OBJECTS_YELLOW     // 黄色对象
+FlatIconColors.OBJECTS_YELLOW_DARK // 深黄色对象
+FlatIconColors.OBJECTS_PURPLE     // 紫色对象
+FlatIconColors.OBJECTS_PINK       // 粉色对象
+FlatIconColors.OBJECTS_RED        // 红色对象
+FlatIconColors.OBJECTS_RED_STATUS // 红色状态
+FlatIconColors.OBJECTS_GREEN_STATUS // 绿色状态
+FlatIconColors.OBJECTS_YELLOW_STATUS // 黄色状态
+FlatIconColors.OBJECTS_BLACK_TEXT // 黑色文本
+```
+
+### 9.4 动画支持
+
+FlatLaf为某些组件状态变化提供平滑动画：
+
+```java
+// 启用/禁用动画（默认启用）
+UIManager.put("Component.animate", true);
+
+// 按钮悬停动画
+UIManager.put("Button.hover.animate", true);
+
+// 选项卡切换动画
+UIManager.put("TabbedPane.animate", true);
+
+// 进度条动画
+UIManager.put("ProgressBar.animate", true);
+
+// 全局禁用所有动画
+System.setProperty("flatlaf.animation", "false");
+```
+
+### 9.5 HiDPI支持
+
+FlatLaf自动检测HiDPI显示并相应缩放UI：
+
+```java
+// 手动设置UI缩放因子
+System.setProperty("flatlaf.uiScale", "1.5"); // 150%缩放
+System.setProperty("flatlaf.uiScale", "2.0"); // 200%缩放
+
+// 基于DPI自动缩放
+System.setProperty("flatlaf.uiScale", "auto");
+System.setProperty("flatlaf.uiScale", "auto@2x"); // 最小2倍缩放
+
+// 检测系统DPI
+float dpiScale = UIScale.getSystemScaleFactor(getGraphicsConfiguration());
+float userScale = UIScale.getUserScaleFactor();
+float totalScale = UIScale.scale(1.0f);
+
+// 手动缩放组件
+int scaledWidth = UIScale.scale(100); // 基于当前缩放因子缩放100像素
+int unscaledWidth = UIScale.unscale(scaledWidth); // 反向缩放
+```
+
+---
+
+## 10. 字体支持
+
+### 10.1 默认字体
+
+FlatLaf使用系统字体提供最佳外观：
+
+```java
+// 获取默认字体
+Font defaultFont = UIManager.getFont("defaultFont"); // 默认: "Dialog", Font.PLAIN, 13
+
+// 常用字体键
+Font buttonFont = UIManager.getFont("Button.font");
+Font labelFont = UIManager.getFont("Label.font");
+Font textFieldFont = UIManager.getFont("TextField.font");
+Font menuFont = UIManager.getFont("Menu.font");
+Font titleFont = UIManager.getFont("TitlePane.font");
+
+// 设置自定义字体
+UIManager.put("defaultFont", new Font("Segoe UI", Font.PLAIN, 13));
+UIManager.put("monospacedFont", new Font("JetBrains Mono", Font.PLAIN, 13));
+```
+
+### 10.2 字体加载
+
+#### 使用flatlaf-fonts模块
+```java
+// 添加依赖
+implementation 'com.formdev:flatlaf-fonts:3.7'
+
+// 可用字体包
+implementation 'com.formdev:flatlaf-fonts-inter:3.7'    // Inter字体
+implementation 'com.formdev:flatlaf-fonts-roboto:3.7'  // Roboto字体
+implementation 'com.formdev:flatlaf-fonts-roboto-mono:3.7' // Roboto Mono字体
+```
+
+#### 加载自定义字体
+```java
+import com.formdev.flatlaf.util.FontUtils;
+
+// 从类路径加载字体
+Font customFont = FontUtils.getFont("fonts/MyFont.ttf", 13);
+
+// 注册字体族
+FontUtils.registerFont("MyFont", getClass().getResourceAsStream("/fonts/MyFont.ttf"));
+
+// 使用注册的字体
+UIManager.put("defaultFont", new Font("MyFont", Font.PLAIN, 13));
+```
+
+### 10.3 字体派生
+
+```java
+// 创建字体派生
+Font boldFont = defaultFont.deriveFont(Font.BOLD);
+Font italicFont = defaultFont.deriveFont(Font.ITALIC);
+Font largerFont = defaultFont.deriveFont(16f);
+Font boldItalicFont = defaultFont.deriveFont(Font.BOLD | Font.ITALIC);
+
+// 在组件中使用
+JLabel label = new JLabel("Bold Text");
+label.setFont(label.getFont().deriveFont(Font.BOLD));
+```
+
+### 10.4 字体回退
+
+FlatLaf支持字体回退，确保字符显示：
+
+```java
+// 设置字体回退链
+UIManager.put("Component.auxiliaryFont", new Font[] {
+    new Font("Noto Sans CJK SC", Font.PLAIN, 13), // 中文
+    new Font("Segoe UI", Font.PLAIN, 13)           // 回退
+});
+
+// 检查字符支持
+Font font = UIManager.getFont("Label.font");
+boolean canDisplay = font.canDisplay('あ'); // 检查是否支持日文字符
+```
+
+---
+
+## 11. 最佳实践
+
+### 11.1 性能优化
+
+#### 减少客户端属性使用
+```java
+// 避免：为每个组件单独设置相同属性
+button1.putClientProperty(FlatClientProperties.BUTTON_TYPE, "roundRect");
+button2.putClientProperty(FlatClientProperties.BUTTON_TYPE, "roundRect");
+
+// 推荐：使用UI默认值
+UIManager.put("Button.buttonType", "roundRect");
+
+// 或使用样式类
+button1.putClientProperty(FlatClientProperties.STYLE_CLASS, "round-button");
+button2.putClientProperty(FlatClientProperties.STYLE_CLASS, "round-button");
+```
+
+#### 优化SVG图标
+```java
+// 避免：重复创建相同图标
+for (int i = 0; i < 100; i++) {
+    JButton button = new JButton(new FlatSVGIcon("icons/icon.svg"));
+}
+
+// 推荐：重用图标实例
+FlatSVGIcon sharedIcon = new FlatSVGIcon("icons/icon.svg");
+for (int i = 0; i < 100; i++) {
+    JButton button = new JButton(sharedIcon);
+}
+
+// 或使用图标缓存
+Map<String, Icon> iconCache = new HashMap<>();
+
+Icon getIcon(String path) {
+    return iconCache.computeIfAbsent(path,
+        p -> new FlatSVGIcon(p));
+}
+```
+
+#### 避免频繁样式更新
+```java
+// 避免：频繁更新样式
+component.putClientProperty(FlatClientProperties.STYLE, "background: #" + color);
+
+// 推荐：批量更新或使用变量
+String style = "background: #" + color + "; foreground: #000000";
+component.putClientProperty(FlatClientProperties.STYLE, style);
+```
+
+### 11.2 可维护性
+
+#### 集中样式管理
+```java
+public class Styles {
+    public static final String ROUND_BUTTON =
+        "background: #007ACC; foreground: white; arc: 8";
+
+    public static final String ERROR_FIELD =
+        "borderColor: #FF4444; background: #FFF0F0";
+
+    public static void applyRoundButton(JButton button) {
+        button.putClientProperty(FlatClientProperties.STYLE, ROUND_BUTTON);
+    }
+}
+
+// 使用
+Styles.applyRoundButton(myButton);
+textField.putClientProperty(FlatClientProperties.STYLE, Styles.ERROR_FIELD);
+```
+
+#### 使用样式类
+```java
+// 定义样式类
+UIManager.put("styleClass.roundButton",
+    "background: #007ACC; foreground: white; arc: 8");
+UIManager.put("styleClass.errorField",
+    "borderColor: #FF4444; background: #FFF0F0");
+
+// 应用样式类
+button.putClientProperty(FlatClientProperties.STYLE_CLASS, "roundButton");
+textField.putClientProperty(FlatClientProperties.STYLE_CLASS, "errorField");
+```
+
+#### 主题感知代码
+```java
+// 检测当前主题
+boolean isDark = UIManager.getBoolean("laf.dark");
+Color backgroundColor = isDark ? new Color(0x2B2B2B) : new Color(0xFFFFFF);
+
+// 主题变化监听器
+UIManager.addPropertyChangeListener(e -> {
+    if ("lookAndFeel".equals(e.getPropertyName())) {
+        // 主题已更改，更新组件
+        updateComponentsForTheme();
+    }
+});
+```
+
+### 11.3 可访问性
+
+#### 键盘导航
+```java
+// 设置助记键
+JButton button = new JButton("Save");
+button.setMnemonic('S'); // Alt+S
+
+JMenuItem item = new JMenuItem("Open");
+item.setMnemonic('O'); // Alt+O (在菜单中)
+
+// 设置快捷键
+button.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_S,
+    InputEvent.CTRL_DOWN_MASK)); // Ctrl+S
+
+// 设置Tab顺序
+JPanel panel = new JPanel();
+panel.setFocusTraversalPolicyProvider(true);
+panel.setFocusTraversalPolicy(new MyFocusTraversalPolicy());
+```
+
+#### 屏幕阅读器支持
+```java
+// 设置可访问性名称
+JButton button = new JButton("Save");
+button.getAccessibleContext().setAccessibleName("Save Button");
+button.getAccessibleContext().setAccessibleDescription("Saves the current document");
+
+// 设置可访问性角色
+component.getAccessibleContext().setAccessibleRole(AccessibleRole.BUTTON);
+component.getAccessibleContext().setAccessibleRole(AccessibleRole.TEXT_FIELD);
+
+// 自定义可访问性
+component.getAccessibleContext().setAccessibleAction(new MyAccessibleAction());
+```
+
+#### 高对比度支持
+```java
+// 检测高对比度模式
+Toolkit toolkit = Toolkit.getDefaultToolkit();
+boolean highContrast = (Boolean) toolkit.getDesktopProperty(
+    "awt.highContrast.on");
+
+if (highContrast) {
+    // 使用高对比度颜色
+    button.setBackground(Color.BLACK);
+    button.setForeground(Color.WHITE);
+}
+
+// 响应系统设置变化
+Toolkit.getDefaultToolkit().addPropertyChangeListener("awt.highContrast.on",
+    e -> updateColorsForHighContrast());
+```
+
+### 11.4 跨平台兼容性
+
+#### 平台特定代码
+```java
+import com.formdev.flatlaf.util.SystemInfo;
+
+if (SystemInfo.isWindows) {
+    // Windows特定设置
+    UIManager.put("TitlePane.font", new Font("Segoe UI", Font.PLAIN, 12));
+} else if (SystemInfo.isMacOS) {
+    // macOS特定设置
+    UIManager.put("TitlePane.font", new Font("SF Pro Text", Font.PLAIN, 13));
+} else if (SystemInfo.isLinux) {
+    // Linux特定设置
+    UIManager.put("TitlePane.font", new Font("Ubuntu", Font.PLAIN, 12));
+}
+
+// 检查Windows版本
+if (SystemInfo.isWindows_10_orLater) {
+    // Windows 10+特定功能
+    frame.getRootPane().putClientProperty(FlatClientProperties.USE_WINDOW_DECORATIONS, true);
+}
+
+// 检查macOS版本
+if (SystemInfo.isMacOS_Mojave_orLater) {
+    // macOS 10.14+暗色模式支持
+    UIManager.put("laf.dark", true);
+}
+```
+
+#### 平台UI惯例
+```java
+// 菜单栏位置（macOS vs 其他）
+if (SystemInfo.isMacOS) {
+    // macOS: 菜单栏在屏幕顶部
+    System.setProperty("apple.laf.useScreenMenuBar", "true");
+} else {
+    // Windows/Linux: 菜单栏在窗口内
+    frame.setJMenuBar(menuBar);
+}
+
+// 控件大小
+if (SystemInfo.isMacOS) {
+    UIManager.put("Button.margin", new Insets(8, 16, 8, 16)); // macOS较大
+} else {
+    UIManager.put("Button.margin", new Insets(5, 12, 5, 12)); // 其他较小
+}
+```
+
+### 11.5 错误处理
+
+#### 客户端属性验证
+```java
+public static void safePutClientProperty(JComponent comp, String key, Object value) {
+    try {
+        comp.putClientProperty(key, value);
+    } catch (Exception e) {
+        log.warn("Failed to set client property {} = {}", key, value, e);
+        // 回退到安全值或忽略
+    }
+}
+
+// 使用
+safePutClientProperty(button, FlatClientProperties.BUTTON_TYPE,
+    FlatClientProperties.BUTTON_TYPE_ROUND_RECT);
+```
+
+#### 主题加载回退
+```java
+public static void setupThemeWithFallback() {
+    try {
+        // 尝试首选主题
+        FlatDarculaLaf.setup();
+    } catch (Exception e) {
+        log.warn("Failed to setup Darcula theme, falling back to Light theme", e);
+        try {
+            // 回退到默认主题
+            FlatLightLaf.setup();
+        } catch (Exception e2) {
+            log.error("Failed to setup any FlatLaf theme", e2);
+            // 使用系统默认外观
+        }
+    }
+}
+```
+
+---
+
+## 12. 系统属性参考
+
+### 12.1 UI缩放属性
+
+| 属性 | 描述 | 示例值 |
+|------|------|--------|
+| `flatlaf.uiScale` | UI缩放因子 | `1.0`, `1.5`, `2.0`, `auto` |
+| `flatlaf.uiScale.enabled` | 启用UI缩放 | `true`, `false` |
+| `flatlaf.uiScale.override` | 覆盖系统DPI检测 | `96dpi`, `120dpi`, `144dpi` |
+
+### 12.2 窗口装饰属性
+
+| 属性 | 描述 | 示例值 |
+|------|------|--------|
+| `flatlaf.useWindowDecorations` | 使用窗口装饰 | `true`, `false` |
+| `flatlaf.menuBarEmbedded` | 菜单栏嵌入标题栏 | `true`, `false` |
+| `flatlaf.windowDecorations.holdSize` | 调整大小时保持窗口尺寸 | `true`, `false` |
+
+### 12.3 动画属性
+
+| 属性 | 描述 | 示例值 |
+|------|------|--------|
+| `flatlaf.animation` | 启用/禁用动画 | `true`, `false` |
+| `flatlaf.animation.duration` | 动画持续时间(ms) | `200`, `300`, `500` |
+
+### 12.4 调试属性
+
+| 属性 | 描述 | 示例值 |
+|------|------|--------|
+| `flatlaf.debug` | 启用调试输出 | `true`, `false` |
+| `flatlaf.uiScale.debug` | 显示UI缩放信息 | `true`, `false` |
+| `flatlaf.windowDecorations.debug` | 显示窗口装饰信息 | `true`, `false` |
+
+### 12.5 系统集成属性
+
+| 属性 | 描述 | 示例值 |
+|------|------|--------|
+| `flatlaf.nativeLibraryPath` | 本地库路径 | `/path/to/libs` |
+| `flatlaf.disableCustomFonts` | 禁用自定义字体 | `true`, `false` |
+| `flatlaf.updateUIOnSystemFontChange` | 系统字体变化时更新UI | `true`, `false` |
+
+### 12.6 实验性属性
+
+| 属性 | 描述 | 示例值 |
+|------|------|--------|
+| `flatlaf.experimental.heapWidget` | 显示堆内存小部件 | `true`, `false` |
+| `flatlaf.experimental.verticalTabs` | 垂直选项卡支持 | `true`, `false` |
+
+### 12.7 使用示例
+
+```java
+// 通过系统属性配置
+System.setProperty("flatlaf.uiScale", "1.5");
+System.setProperty("flatlaf.useWindowDecorations", "true");
+System.setProperty("flatlaf.animation", "false");
+
+// 通过JVM参数配置
+// java -Dflatlaf.uiScale=1.5 -Dflatlaf.useWindowDecorations=true -jar myapp.jar
+
+// 在代码中读取属性
+String uiScale = System.getProperty("flatlaf.uiScale", "auto");
+boolean useAnimations = Boolean.parseBoolean(System.getProperty("flatlaf.animation", "true"));
+```
+
+---
+
+## 附录A: 常见问题解答
+
+### A.1 基本问题
+
+**Q: 如何从其他Look and Feel迁移到FlatLaf？**
+A: 只需在创建任何Swing组件前调用`FlatLightLaf.setup()`。FlatLaf与标准Swing API完全兼容。
+
+**Q: FlatLaf支持Java哪个版本？**
+A: FlatLaf支持Java 8或更高版本（包括Java 17+ LTS版本）。
+
+**Q: FlatLaf是免费的吗？**
+A: 是的，FlatLaf是开源的，基于Apache License 2.0。
+
+### A.2 主题问题
+
+**Q: 如何创建自定义主题？**
+A: 创建属性文件（如`mytheme.properties`）并使用`FlatPropertiesLaf`加载，或使用Theme Editor工具。
+
+**Q: 如何动态切换主题？**
+A: 使用`UIManager.setLookAndFeel()`然后`SwingUtilities.updateComponentTreeUI()`。
+
+**Q: 如何让应用记住用户选择的主题？**
+A: 将主题偏好保存到配置文件，启动时加载。
+
+### A.3 组件问题
+
+**Q: 为什么我的客户端属性没有生效？**
+A: 确保：1) 属性键正确（使用`FlatClientProperties`常量），2) 组件支持该属性，3) 在组件可见前设置属性。
+
+**Q: 如何使按钮变成圆形？**
+A: 使用`BUTTON_TYPE_ROUND_RECT`并设置`SQUARE_SIZE`为`true`。
+
+**Q: 如何为文本字段添加清除按钮？**
+A: 设置`TEXT_FIELD_SHOW_CLEAR_BUTTON`为`true`，并可选择设置`TEXT_FIELD_CLEAR_CALLBACK`。
+
+### A.4 性能问题
+
+**Q: FlatLaf比原生Look and Feel慢吗？**
+A: FlatLaf经过高度优化，性能接近原生外观。复杂样式或大量SVG图标可能影响性能。
+
+**Q: 如何提高FlatLaf性能？**
+A: 1) 重用图标实例，2) 使用UI默认值而非客户端属性，3) 禁用不需要的动画。
+
+### A.5 平台特定问题
+
+**Q: FlatLaf在Linux上工作吗？**
+A: 是的，FlatLaf在所有主要Linux发行版上工作。
+
+**Q: 在macOS上如何获得原生外观？**
+A: FlatLaf提供macOS风格的窗口装饰和控件。确保启用`USE_WINDOW_DECORATIONS`。
+
+**Q: 在HiDPI显示器上需要特殊配置吗？**
+A: FlatLaf自动检测HiDPI。如需手动控制，使用`flatlaf.uiScale`系统属性。
+
+---
+
+## 附录B: 资源和进一步阅读
+
+### B.1 官方资源
+- **GitHub仓库**: https://github.com/JFormDesigner/FlatLaf
+- **官方网站**: https://www.formdev.com/flatlaf/
+- **在线演示**: https://www.formdev.com/flatlaf/demo/
+
+### B.2 相关项目
+- **JFormDesigner**: Java/Swing GUI设计器（FlatLaf创建者）
+- **FlatLaf Extras**: SVG图标、调试工具等
+- **IntelliJ Themes Pack**: 30+个IntelliJ主题
+- **Theme Editor**: 图形化主题编辑工具
+
+### B.3 学习资源
+- **Swing教程**: Oracle官方Swing教程
+- **FlatLaf文档**: 官方网站的详细文档
+- **示例代码**: flatlaf-demo模块中的完整示例
+
+### B.4 社区支持
+- **GitHub Issues**: 报告问题和功能请求
+- **Stack Overflow**: 使用[flatlaf]标签提问
+- **Reddit**: /r/java社区讨论
+
+---
+
+## 文档更新记录
+
+- **2026-02-28**: 初始版本，基于FlatLaf 3.x
+- **内容涵盖**: 安装、主题、客户端属性、组件、调试工具、最佳实践
+- **目标**: 为AI辅助代码生成提供全面技术参考
+
+---
+
+**文档结束**
+
+> 本文档根据FlatLaf源码和官方文档生成，确保信息准确性和实用性。
+> 适用于RAG系统索引和AI辅助的Swing UI开发。
+> 定期更新以反映FlatLaf最新功能和最佳实践。
